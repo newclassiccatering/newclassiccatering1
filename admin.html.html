@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Panel | New Classic Catering</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+:root{--bg:#10100e;--panel:#181713;--paper:#f4efe5;--gold:#d6ad69;--gold2:#f1d49c;--muted:#bdb5a7;--line:#ffffff22;--danger:#d8453c;--ok:#35a866}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--paper);font-family:'DM Sans',sans-serif;line-height:1.5;padding:24px}
+.wrap{max-width:960px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:24px;flex-wrap:wrap}
+h1{font-family:'Playfair Display',serif;color:var(--gold2);margin:0;font-size:28px}
+h2{font-family:'Playfair Display',serif;color:var(--gold);font-size:20px;margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:#0e0d0b;color:var(--paper);font:14px 'DM Sans',sans-serif}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
+textarea{min-height:84px;resize:vertical}
+.btn{padding:12px 18px;border:1px solid var(--gold);border-radius:6px;background:linear-gradient(110deg,var(--gold2),var(--gold));color:#17130d;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{filter:brightness(1.06)}
+.btn.sec{background:none;color:var(--gold2)}
+.btn.del{background:none;border-color:var(--danger);color:#ff8f89;padding:8px 12px;font-size:12px}
+.row{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.menu-cat{border:1px solid #d6ad6933;border-radius:8px;padding:14px;margin-bottom:14px;background:#12110e}
+.menu-item{display:grid;grid-template-columns:1fr 130px auto;gap:8px;margin-bottom:8px}
+.status{padding:12px 14px;border-radius:6px;font-size:13px;margin-bottom:18px;display:none}
+.status.ok{display:block;background:#1f7a4a33;border:1px solid var(--ok);color:#a7f3c8}
+.status.err{display:block;background:#d8453c22;border:1px solid var(--danger);color:#ffb4af}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.hidden{display:none}
+.bar{display:flex;justify-content:flex-end;gap:12px;position:sticky;bottom:16px;background:#10100ee6;backdrop-filter:blur(8px);padding:12px;border:1px solid var(--gold);border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>New Classic Catering — Admin</h1>
+      <div class="hint">Updates are committed directly to <code>data.json</code> on GitHub Pages.</div>
+    </div>
+    <a class="btn sec" href="index.html" target="_blank">View Live Site ↗</a>
+  </header>
+
+  <div id="status" class="status"></div>
+
+  <div class="card" id="authCard">
+    <h2>1. Connect GitHub Repository</h2>
+    <div class="grid">
+      <div>
+        <label>GitHub Username</label>
+        <input id="ghOwner" placeholder="e.g. aryan-chatterjee">
+      </div>
+      <div>
+        <label>Repository Name</label>
+        <input id="ghRepo" placeholder="e.g. new-classic-catering">
+      </div>
+      <div>
+        <label>Branch</label>
+        <input id="ghBranch" value="main">
+      </div>
+      <div>
+        <label>File Path</label>
+        <input id="ghPath" value="data.json">
+      </div>
+    </div>
+    <div style="margin-top:14px">
+      <label>GitHub Personal Access Token (Fine-grained, Contents: Read & Write)</label>
+      <input id="ghToken" type="password" placeholder="github_pat_...">
+      <div class="hint">Stored only in your browser's <code>localStorage</code> so you never have to re-enter it on this device.</div>
+    </div>
+    <div style="margin-top:16px">
+      <button class="btn" id="loadBtn">Load Website Content</button>
+    </div>
+  </div>
+
+  <div id="editor" class="hidden">
+    <div class="card">
+      <h2>Brand & Hero Section</h2>
+      <div class="grid">
+        <div><label>Brand Name</label><input id="brandName"></div>
+        <div><label>Brand Tagline</label><input id="brandTagline"></div>
+        <div><label>Owner Name</label><input id="ownerName"></div>
+        <div><label>Hero Eyebrow</label><input id="heroEyebrow"></div>
+        <div><label>Hero Title Line 1</label><input id="heroLine1"></div>
+        <div><label>Hero Title Line 2</label><input id="heroLine2"></div>
+        <div><label>Hero Highlight (Gold Italic)</label><input id="heroHighlight"></div>
+      </div>
+      <div style="margin-top:14px">
+        <label>Hero Description</label>
+        <textarea id="heroDesc"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Contact Details</h2>
+      <div class="grid">
+        <div><label>Display Phone</label><input id="cPhone"></div>
+        <div><label>WhatsApp Number (digits only, with country code)</label><input id="cWa" placeholder="919876543210"></div>
+        <div><label>Email</label><input id="cEmail"></div>
+        <div><label>Address</label><input id="cAddress"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Scrolling Strip Highlights</h2>
+      <label>One item per line</label>
+      <textarea id="stripItems"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Menu Categories & Items</h2>
+        <button class="btn sec" type="button" id="addCatBtn">+ Add Category</button>
+      </div>
+      <div id="menuEditor" style="margin-top:14px"></div>
+    </div>
+
+    <div class="bar">
+      <button class="btn sec" type="button" id="reloadBtn">Reload from GitHub</button>
+      <button class="btn" type="button" id="saveBtn">Publish Changes to Live Site</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let currentSha = '';
+let siteData = null;
+
+function showStatus(msg, ok = true) {
+  const el = $('status');
+  el.textContent = msg;
+  el.className = 'status ' + (ok ? 'ok' : 'err');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getCfg() {
+  return {
+    owner: $('ghOwner').value.trim(),
+    repo: $('ghRepo').value.trim(),
+    branch: $('ghBranch').value.trim() || 'main',
+    path: $('ghPath').value.trim() || 'data.json',
+    token: $('ghToken').value.trim()
+  };
+}
+
+function saveCfg(cfg) {
+  localStorage.setItem('ncc_gh_cfg', JSON.stringify(cfg));
+}
+
+function restoreCfg() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem('ncc_gh_cfg') || '{}');
+    if (cfg.owner) $('ghOwner').value = cfg.owner;
+    if (cfg.repo) $('ghRepo').value = cfg.repo;
+    if (cfg.branch) $('ghBranch').value = cfg.branch;
+    if (cfg.path) $('ghPath').value = cfg.path;
+    if (cfg.token) $('ghToken').value = cfg.token;
+  } catch (e) {}
+}
+
+function utf8ToBase64(str) {
+  return btoa(unescape(encodeURIComponent(str)));
+}
+
+function base64ToUtf8(b64) {
+  return decodeURIComponent(escape(atob(b64.replace(/\s/g, ''))));
+}
+
+async function loadData() {
+  const cfg = getCfg();
+  if (!cfg.owner || !cfg.repo || !cfg.token) {
+    showStatus('Please fill in GitHub username, repo name, and token.', false);
+    return;
+  }
+  saveCfg(cfg);
+  try {
+    const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}`;
+    const res = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        Accept: 'application/vnd.github+json'
+      }
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `GitHub API error (${res.status})`);
+    }
+    const json = await res.json();
+    currentSha = json.sha;
+    siteData = JSON.parse(base64ToUtf8(json.content));
+    populateForm(siteData);
+    $('editor').classList.remove('hidden');
+    showStatus('Loaded data.json from GitHub successfully.');
+  } catch (e) {
+    showStatus('Failed to load: ' + e.message, false);
+  }
+}
+
+function populateForm(d) {
+  $('brandName').value = d.brandName || '';
+  $('brandTagline').value = d.brandTagline || '';
+  $('ownerName').value = d.ownerName || '';
+  $('heroEyebrow').value = d.hero?.eyebrow || '';
+  $('heroLine1').value = d.hero?.titleLine1 || '';
+  $('heroLine2').value = d.hero?.titleLine2 || '';
+  $('heroHighlight').value = d.hero?.titleHighlight || '';
+  $('heroDesc').value = d.hero?.description || '';
+  $('cPhone').value = d.contact?.phone || '';
+  $('cWa').value = d.contact?.whatsappNumber || '';
+  $('cEmail').value = d.contact?.email || '';
+  $('cAddress').value = d.contact?.address || '';
+  $('stripItems').value = (d.stripItems || []).join('\n');
+  renderMenuEditor(d.menu || []);
+}
+
+function renderMenuEditor(menu) {
+  const root = $('menuEditor');
+  root.innerHTML = '';
+  menu.forEach((cat, ci) => {
+    const box = document.createElement('div');
+    box.className = 'menu-cat';
+    box.innerHTML = `
+      <div class="row" style="justify-content:space-between">
+        <input style="max-width:300px;font-weight:700" value="${escapeAttr(cat.category)}" data-cat="${ci}" placeholder="Category name">
+        <div class="row" style="margin:0">
+          <button type="button" class="btn sec" style="padding:7px 12px;font-size:12px" data-add-item="${ci}">+ Add Dish</button>
+          <button type="button" class="btn del" data-del-cat="${ci}">Remove Category</button>
+        </div>
+      </div>
+      <div style="margin-top:10px" id="catItems-${ci}"></div>
+    `;
+    root.appendChild(box);
+    const itemsEl = box.querySelector(`#catItems-${ci}`);
+    (cat.items || []).forEach((it, ii) => {
+      const row = document.createElement('div');
+      row.className = 'menu-item';
+      row.innerHTML = `
+        <input value="${escapeAttr(it.name)}" data-ci="${ci}" data-ii="${ii}" data-f="name" placeholder="Dish name">
+        <select data-ci="${ci}" data-ii="${ii}" data-f="type">
+          <option value="veg" ${it.type === 'veg' ? 'selected' : ''}>Veg</option>
+          <option value="non-veg" ${it.type === 'non-veg' ? 'selected' : ''}>Non-veg</option>
+        </select>
+        <button type="button" class="btn del" data-del-item="${ci}:${ii}">✕</button>
+      `;
+      itemsEl.appendChild(row);
+    });
+  });
+
+  root.querySelectorAll('[data-cat]').forEach(el => {
+    el.oninput = () => { siteData.menu[+el.dataset.cat].category = el.value; };
+  });
+  root.querySelectorAll('[data-f]').forEach(el => {
+    el.oninput = () => {
+      siteData.menu[+el.dataset.ci].items[+el.dataset.ii][el.dataset.f] = el.value;
+    };
+  });
+  root.querySelectorAll('[data-add-item]').forEach(el => {
+    el.onclick = () => {
+      siteData.menu[+el.dataset.addItem].items.push({ name: 'New Dish', type: 'veg' });
+      renderMenuEditor(siteData.menu);
+    };
+  });
+  root.querySelectorAll('[data-del-cat]').forEach(el => {
+    el.onclick = () => {
+      siteData.menu.splice(+el.dataset.delCat, 1);
+      renderMenuEditor(siteData.menu);
+    };
+  });
+  root.querySelectorAll('[data-del-item]').forEach(el => {
+    el.onclick = () => {
+      const [ci, ii] = el.dataset.delItem.split(':').map(Number);
+      siteData.menu[ci].items.splice(ii, 1);
+      renderMenuEditor(siteData.menu);
+    };
+  });
+}
+
+function escapeAttr(s) {
+  return String(s || '').replace(/"/g, '"');
+}
+
+function collectData() {
+  return {
+    brandName: $('brandName').value.trim(),
+    brandTagline: $('brandTagline').value.trim(),
+    ownerName: $('ownerName').value.trim(),
+    hero: {
+      eyebrow: $('heroEyebrow').value.trim(),
+      titleLine1: $('heroLine1').value.trim(),
+      titleLine2: $('heroLine2').value.trim(),
+      titleHighlight: $('heroHighlight').value.trim(),
+      description: $('heroDesc').value.trim()
+    },
+    contact: {
+      phone: $('cPhone').value.trim(),
+      whatsappNumber: $('cWa').value.trim(),
+      email: $('cEmail').value.trim(),
+      address: $('cAddress').value.trim()
+    },
+    stripItems: $('stripItems').value.split('\n').map(s => s.trim()).filter(Boolean),
+    menu: siteData.menu || []
+  };
+}
+
+async function publishData() {
+  const cfg = getCfg();
+  const payload = collectData();
+  try {
+    const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}`;
+    const res = await fetch(url, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: 'Update site content via admin panel',
+        content: utf8ToBase64(JSON.stringify(payload, null, 2)),
+        sha: currentSha,
+        branch: cfg.branch
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `GitHub API error (${res.status})`);
+    }
+    const result = await res.json();
+    currentSha = result.content.sha;
+    siteData = payload;
+    showStatus('Published! GitHub Pages will reflect your changes in about 30–60 seconds.');
+  } catch (e) {
+    showStatus('Publish failed: ' + e.message, false);
+  }
+}
+
+$('addCatBtn').onclick = () => {
+  if (!siteData.menu) siteData.menu = [];
+  siteData.menu.push({ category: 'New Category', items: [] });
+  renderMenuEditor(siteData.menu);
+};
+$('loadBtn').onclick = loadData;
+$('reloadBtn').onclick = loadData;
+$('saveBtn').onclick = publishData;
+restoreCfg();
+</script>
+</body>
+</html>
