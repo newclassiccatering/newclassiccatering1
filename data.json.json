@@ -1,0 +1,42 @@
+{
+  "brandName": "NEW CLASSIC",
+  "brandTagline": "CATERING & EVENTS",
+  "ownerName": "Suresh Singh",
+  "hero": {
+    "eyebrow": "ELEGANCE ON EVERY PLATE",
+    "titleLine1": "Every occasion",
+    "titleLine2": "deserves a",
+    "titleHighlight": "classic feast.",
+    "description": "Welcome to New Classic Catering — veg and non-veg catering from Tinsukia, led by Suresh Singh. Thoughtful hospitality, beautiful presentation and memorable food experiences for celebrations big and small."
+  },
+  "contact": {
+    "phone": "+91 98765 43210",
+    "whatsappNumber": "919876543210",
+    "email": "info@newclassiccatering.in",
+    "address": "Tinsukia, Assam, India"
+  },
+  "stripItems": [
+    "Thoughtful menus",
+    "Beautiful presentation",
+    "Warm hospitality",
+    "Memorable occasions"
+  ],
+  "menu": [
+    {
+      "category": "Starters",
+      "items": [
+        { "name": "Paneer Tikka", "type": "veg" },
+        { "name": "Chicken Malai Tikka", "type": "non-veg" },
+        { "name": "Crispy Corn", "type": "veg" }
+      ]
+    },
+    {
+      "category": "Main Course",
+      "items": [
+        { "name": "Shahi Paneer", "type": "veg" },
+        { "name": "Butter Chicken", "type": "non-veg" },
+        { "name": "Dal Makhani", "type": "veg" }
+      ]
+    }
+  ]
+}
